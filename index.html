@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>THE RIFT LEDGER</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Noto+Sans+KR:wght@300;400;500&display=swap" rel="stylesheet">
+
+<!-- Firebase compat CDN -->
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+<script>
+  const firebaseConfig = {
+    apiKey:            "AIzaSyCRSrYUP7O5OSm1XTQAHhcybAmFSJtApvg",
+    authDomain:        "playlol-44723.firebaseapp.com",
+    databaseURL:       "https://playlol-44723-default-rtdb.asia-southeast1.firebasedatabase.app",
+    projectId:         "playlol-44723",
+    storageBucket:     "playlol-44723.firebasestorage.app",
+    messagingSenderId: "254797469638",
+    appId:             "1:254797469638:web:9a377f7c3580cc5e9844c7"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+  const db = firebase.database();
+
+  window._fb = {
+    listen: (path, cb) => db.ref(path).on('value', snap => cb(snap.val())),
+    set:    (path, val) => db.ref(path).set(val),
+    update: (path, val) => db.ref(path).update(val),
+    remove: (path)      => db.ref(path).remove(),
+  };
+</script>
+
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+:root {
+  --bg: #f4f6f9;
+  --surface: #ffffff;
+  --panel: #ffffff;
+  --border: #e2e8f0;
+  --gold: #b8860b;
+  --gold-l: #7c5c00;
+  --gold-d: #c9a84c;
+  --blue: #1a6fb5;
+  --blue-d: #dbeafe;
+  --red: #dc2626;
+  --red-d: #fee2e2;
+  --green: #16a34a;
+  --green-d: #dcfce7;
+  --blue-wr: #2563eb;
+  --blue-wr-d: #dbeafe;
+  --muted: #64748b;
+  --text: #1e293b;
+  --radius: 14px;
+}
+
+body {
+  font-family: 'Noto Sans KR', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100dvh;
+  padding-bottom: env(safe-area-inset-bottom, 24px);
+}
+
+.wrap { position: relative; z-index: 1; max-width: 520px; margin: 0 auto; padding: 0 16px 40px; }
+
+/* ── Header ── */
+.hd { text-align: center; padding: 28px 0 8px; }
+.hd-eye { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .4em; color: var(--gold-d); margin-bottom: 6px; text-transform: uppercase; }
+.hd-title {
+  font-family: 'Cinzel', serif; font-size: clamp(1.5rem, 6vw, 2.2rem); font-weight: 900;
+  color: var(--gold-l);
+  letter-spacing: .06em; line-height: 1.1;
+}
+.hd-sub { font-size: 11px; color: var(--muted); margin-top: 6px; letter-spacing: .12em; }
+
+.live-dot { display: flex; align-items: center; gap: 6px; justify-content: center; margin: 10px 0 18px; }
+.dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 6px var(--green); animation: pulse 2s ease infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.3} }
+.live-txt { font-size: 10px; color: var(--muted); letter-spacing: .15em; }
+
+/* ── Tabs ── */
+.tabs { display: flex; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; margin-bottom: 20px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.tab-btn {
+  flex: 1; padding: 12px 8px; border: none; cursor: pointer; background: transparent;
+  font-family: 'Cinzel', serif; font-size: 12px; letter-spacing: .06em;
+  color: var(--muted); transition: all .2s; line-height: 1.4;
+}
+.tab-btn.active { background: linear-gradient(135deg, #c9a84c22, #c9a84c11); color: var(--gold-l); font-weight: 700; border-bottom: 2px solid var(--gold-d); }
+.tab-btn:first-child { border-right: 1px solid var(--border); }
+.tab-sub { font-size: 9px; opacity: .7; display: block; margin-top: 2px; }
+
+/* ── Divider ── */
+.div { display: flex; align-items: center; gap: 8px; margin: 16px 0; }
+.div-line { flex: 1; height: 1px; }
+.div-l { background: linear-gradient(90deg, transparent, var(--border)); }
+.div-r { background: linear-gradient(90deg, var(--border), transparent); }
+.div-star { color: var(--gold-d); font-size: 9px; }
+
+/* ── Card ── */
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 4px rgba(0,0,0,.06); }
+.card-label { font-family: 'Cinzel', serif; font-size: 10px; letter-spacing: .25em; margin-bottom: 12px; }
+
+/* ── Input group ── */
+.input-row { display: grid; gap: 8px; margin-bottom: 10px; }
+.input-row.col3 { grid-template-columns: 2fr 1fr 1fr; }
+.input-row.col1 { grid-template-columns: 1fr auto; }
+input[type=text], input[type=number] {
+  background: var(--bg); border: 1px solid var(--border); border-radius: 8px;
+  color: var(--text); padding: 10px 12px;
+  font-family: 'Noto Sans KR', sans-serif; font-size: 14px; outline: none; width: 100%;
+  -webkit-appearance: none;
+}
+input::placeholder { color: #a0aec0; }
+input:focus { border-color: var(--gold-d); box-shadow: 0 0 0 3px rgba(201,168,76,.15); }
+
+/* ── Buttons ── */
+.btn-gold {
+  width: 100%; padding: 11px; border-radius: 9px; border: none;
+  background: linear-gradient(135deg, #c9a84c, #a07820);
+  color: #fff; cursor: pointer; font-family: 'Cinzel', serif;
+  font-size: 13px; letter-spacing: .08em; transition: opacity .2s; white-space: nowrap;
+  font-weight: 700; box-shadow: 0 2px 8px rgba(160,120,32,.3);
+}
+.btn-ghost {
+  padding: 11px 14px; border-radius: 9px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); cursor: pointer;
+  font-family: 'Cinzel', serif; font-size: 12px;
+}
+.btn-blue {
+  padding: 10px 16px; border-radius: 9px; border: none;
+  background: linear-gradient(135deg, #2563eb, #1a4db5);
+  color: #fff; cursor: pointer; font-family: 'Cinzel', serif;
+  font-size: 13px; letter-spacing: .06em; white-space: nowrap;
+  font-weight: 700; box-shadow: 0 2px 8px rgba(37,99,235,.25);
+}
+.btn-row { display: flex; gap: 8px; }
+
+/* ── Player row ── */
+.player-card {
+  background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px; margin-bottom: 10px; transition: box-shadow .2s;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.player-card.red-border   { border-left: 4px solid var(--red); }
+.player-card.green-border { border-left: 4px solid var(--green); }
+.player-card.blue-border  { border-left: 4px solid var(--blue-wr); }
+
+.player-main { display: flex; align-items: center; gap: 10px; }
+.player-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.player-bottom { display: flex; gap: 8px; }
+.player-bottom .wl-btn { flex: 1; height: 40px; font-size: 13px; }
+.rank-badge {
+  width: 30px; height: 30px; border-radius: 50%; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-weight: 700;
+  background: var(--bg); border: 1px solid var(--border); color: var(--muted);
+}
+.player-name { flex: 1; font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: .02em; min-width: 0; word-break: break-all; white-space: normal; }
+.player-games { font-size: 10px; color: var(--muted); margin-top: 2px; }
+.player-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.player-bottom { display: flex; gap: 8px; }
+.player-bottom .wl-btn { flex: 1; height: 44px; font-size: 14px; border-radius: 10px; width: auto; }
+
+/* WL buttons */
+.wl-btns { display: flex; gap: 5px; flex-shrink: 0; }
+.wl-btn {
+  width: 34px; height: 34px; border-radius: 8px; border: none; cursor: pointer;
+  font-size: 11px; font-weight: 700; font-family: 'Cinzel', serif;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .1s, opacity .15s;
+}
+.wl-btn:active { transform: scale(.92); opacity: .8; }
+.btn-w-plus  { background: var(--green-d); color: var(--green); border: 1px solid #86efac; }
+.btn-w-minus { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.btn-l-plus  { background: var(--red-d); color: var(--red); border: 1px solid #fca5a5; }
+.btn-l-minus { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+
+/* Winrate display */
+.wr-block { text-align: right; flex-shrink: 0; min-width: 72px; }
+.wr-num { font-family: 'Cinzel', serif; font-size: 20px; font-weight: 700; }
+.wr-detail { font-size: 10px; color: var(--muted); margin-top: 1px; }
+.wr-w { color: var(--green); font-weight: 600; }
+.wr-l { color: var(--red); font-weight: 600; }
+
+/* Icon buttons */
+.icon-btns { display: flex; flex-direction: column; gap: 4px; flex-shrink: 0; }
+.icon-btn {
+  width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); cursor: pointer; font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+}
+
+/* Progress bar */
+.prog-bar { margin-top: 10px; height: 5px; background: var(--border); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; border-radius: 99px; transition: width .4s ease; }
+
+/* ── ARAM ── */
+.aram-balance { font-family: 'Cinzel', serif; font-size: 22px; font-weight: 700; text-align: right; flex-shrink: 0; min-width: 80px; }
+.aram-won { font-size: 10px; color: var(--muted); text-align: right; margin-top: 1px; }
+.pm-btns { display: flex; gap: 6px; flex-shrink: 0; }
+.pm-btn {
+  width: 40px; height: 40px; border-radius: 10px; border: none; cursor: pointer;
+  font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center;
+  transition: transform .1s, opacity .15s;
+}
+.pm-btn:active { transform: scale(.9); opacity: .8; }
+.pm-plus  { background: var(--green-d); color: var(--green); border: 1px solid #86efac; }
+.pm-minus { background: var(--red-d);   color: var(--red);   border: 1px solid #fca5a5; }
+.aram-status { font-size: 10px; color: var(--muted); margin-top: 2px; }
+
+.summary-bar {
+  background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+  padding: 12px 16px; margin-bottom: 12px;
+  display: flex; justify-content: space-between; align-items: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,.05);
+}
+.summary-val { font-family: 'Cinzel', serif; font-size: 16px; color: var(--gold-l); font-weight: 700; }
+.summary-lbl { font-size: 10px; color: var(--muted); letter-spacing: .12em; margin-bottom: 2px; }
+.reset-btn {
+  padding: 5px 12px; border-radius: 6px; border: 1px solid var(--border);
+  background: var(--bg); color: var(--muted); cursor: pointer;
+  font-family: 'Noto Sans KR', sans-serif; font-size: 11px;
+}
+
+/* ── Legend ── */
+.legend { display: flex; gap: 16px; justify-content: center; padding: 12px 0; }
+.legend-item { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+
+/* ── Empty state ── */
+.empty { text-align: center; padding: 32px 0; color: var(--muted); font-size: 13px; line-height: 1.8; }
+
+/* ── Toast ── */
+.toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(20px);
+  background: #1e293b; border-radius: 20px;
+  padding: 8px 18px; font-size: 12px; color: #fff; z-index: 999;
+  opacity: 0; transition: all .3s; pointer-events: none; white-space: nowrap;
+  box-shadow: 0 4px 16px rgba(0,0,0,.2);
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* ── Footer ── */
+.footer { text-align: center; padding: 20px 0 0; font-size: 10px; color: var(--muted); letter-spacing: .2em; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <!-- Header -->
+  <div class="hd">
+    <p class="hd-eye">내전 기록소</p>
+    <h1 class="hd-title">THE RIFT LEDGER</h1>
+    <p class="hd-sub">승리는 기록되고, 패배는 기억된다</p>
+  </div>
+
+  <div class="live-dot">
+    <div class="dot"></div>
+    <span class="live-txt">실시간 공유 · 누가 열어도 같은 기록</span>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('winrate', this)">
+      ⚔️ 5vs5 내전<span class="tab-sub">승률 기록</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('aram', this)">
+      🌀 칼바람<span class="tab-sub">돈 흐름</span>
+    </button>
+  </div>
+
+  <!-- ═══ WINRATE TAB ═══ -->
+  <div id="tab-winrate">
+    <!-- Add form -->
+    <div class="card">
+      <p class="card-label" style="color:var(--gold)">➕ 플레이어 추가</p>
+      <div class="input-row col3">
+        <input type="text" id="wr-name" placeholder="소환사명" maxlength="12">
+        <input type="number" id="wr-wins" placeholder="승" min="0">
+        <input type="number" id="wr-losses" placeholder="패" min="0">
+      </div>
+      <div class="btn-row" id="wr-btn-row">
+        <button class="btn-gold" onclick="wrAdd()">추가 & 저장</button>
+      </div>
+    </div>
+
+    <div class="div"><div class="div-line div-l"></div><span class="div-star">✦</span><div class="div-line div-r"></div></div>
+
+    <!-- Summary bar -->
+    <div class="summary-bar">
+      <div>
+        <div class="summary-lbl">총 참여 인원</div>
+        <div class="summary-val" id="wr-total">0명</div>
+      </div>
+      <button class="reset-btn" onclick="wrResetAll()">🔄 승패 초기화</button>
+    </div>
+
+    <div id="wr-list"><p class="empty">⚔️ 아직 기록이 없어요<br>첫 소환사를 추가해보세요!</p></div>
+  </div>
+
+  <!-- ═══ ARAM TAB ═══ -->
+  <div id="tab-aram" style="display:none">
+    <!-- Add form -->
+    <div class="card">
+      <p class="card-label" style="color:var(--blue)">➕ 플레이어 추가</p>
+      <div class="input-row col1">
+        <input type="text" id="ar-name" placeholder="소환사명" maxlength="12">
+        <button class="btn-blue" onclick="arAdd()">추가</button>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="summary-bar">
+      <div>
+        <div class="summary-lbl">총 판돈 흐름</div>
+        <div class="summary-val" id="ar-total">0만원</div>
+      </div>
+      <button class="reset-btn" onclick="arReset()">🔄 전체 초기화</button>
+    </div>
+
+    <div class="div"><div class="div-line div-l"></div><span class="div-star">✦</span><div class="div-line div-r"></div></div>
+    <div id="ar-list"><p class="empty">🌀 플레이어를 추가하고<br>돈 흐름을 기록해보세요!</p></div>
+
+    <div class="legend">
+      <div class="legend-item">💰 <span>+ 버튼 = 만원 이김</span></div>
+      <div class="legend-item">💸 <span>− 버튼 = 만원 짐</span></div>
+    </div>
+  </div>
+
+  <div class="div"><div class="div-line div-l"></div><span class="div-star">✦</span><div class="div-line div-r"></div></div>
+  <p class="footer">THE RIFT LEDGER · 기록은 영원하다</p>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── State ────────────────────────────────────────────────────────
+let wrPlayers = {};   // { id: {name, wins, losses} }
+let arPlayers = {};   // { id: {name, balance} }
+let wrEditId  = null;
+
+// ── Tabs ─────────────────────────────────────────────────────────
+function switchTab(tab, btn) {
+  document.getElementById('tab-winrate').style.display = tab === 'winrate' ? '' : 'none';
+  document.getElementById('tab-aram').style.display    = tab === 'aram'    ? '' : 'none';
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ── Toast ────────────────────────────────────────────────────────
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+// ── Winrate ──────────────────────────────────────────────────────
+function wrRender() {
+  const list = document.getElementById('wr-list');
+  const arr  = Object.entries(wrPlayers)
+    .map(([id, p]) => ({ id, ...p }))
+    .sort((a, b) => {
+      const wa = a.wins + a.losses > 0 ? a.wins / (a.wins + a.losses) : -1;
+      const wb = b.wins + b.losses > 0 ? b.wins / (b.wins + b.losses) : -1;
+      return wb - wa;
+    });
+
+  if (!arr.length) {
+    document.getElementById('wr-total').textContent = '0명';
+    list.innerHTML = '<p class="empty">⚔️ 아직 기록이 없어요<br>첫 소환사를 추가해보세요!</p>';
+    return;
+  }
+
+  document.getElementById('wr-total').textContent = arr.length + '명';
+
+  list.innerHTML = arr.map((p, i) => {
+    const total = (p.wins || 0) + (p.losses || 0);
+    const wr    = total > 0 ? (p.wins / total * 100).toFixed(1) : null;
+    const wrNum = total > 0 ? p.wins / total : 0;
+    const rank  = i + 1;
+    const rankEmoji = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : rank;
+    const wrColor = wrNum > 0.55 ? '#dc2626' : wrNum >= 0.45 ? '#16a34a' : wrNum > 0 ? '#2563eb' : '#94a3b8';
+    const borderClass = wrNum > 0.55 ? 'red-border' : wrNum >= 0.45 ? 'green-border' : total > 0 ? 'blue-border' : '';
+
+    return `
+    <div class="player-card ${borderClass}">
+      <div class="player-top">
+        <div class="rank-badge" style="${rank<=3?`background:transparent;border-color:transparent;font-size:22px`:''}">${rankEmoji}</div>
+        <div style="flex:1;min-width:0">
+          <div class="player-name">${p.name}</div>
+          <div class="player-games">${total}게임 · <span class="wr-w">${p.wins||0}승</span> <span style="color:#cbd5e1">·</span> <span class="wr-l">${p.losses||0}패</span></div>
+        </div>
+        <div class="wr-block">
+          <div class="wr-num" style="color:${wrColor}">${wr !== null ? wr + '%' : '—'}</div>
+        </div>
+        <div class="icon-btns">
+          <button class="icon-btn" onclick="wrStartEdit('${p.id}')">✏️</button>
+          <button class="icon-btn" onclick="wrDel('${p.id}')">🗑</button>
+        </div>
+      </div>
+      <div class="player-bottom">
+        <button class="wl-btn btn-w-plus"  onclick="wrAdjust('${p.id}','wins',1)">+W</button>
+        <button class="wl-btn btn-w-minus" onclick="wrAdjust('${p.id}','wins',-1)">-W</button>
+        <button class="wl-btn btn-l-plus"  onclick="wrAdjust('${p.id}','losses',1)">+L</button>
+        <button class="wl-btn btn-l-minus" onclick="wrAdjust('${p.id}','losses',-1)">-L</button>
+      </div>
+      ${total > 0 ? `
+      <div class="prog-bar">
+        <div class="prog-fill" style="width:${wrNum*100}%;background:${wrColor}"></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function wrAdd() {
+  const name = document.getElementById('wr-name').value.trim();
+  const wins = parseInt(document.getElementById('wr-wins').value) || 0;
+  const losses = parseInt(document.getElementById('wr-losses').value) || 0;
+  if (!name) { toast('소환사명을 입력해주세요'); return; }
+
+  if (wrEditId) {
+    window._fb.update(`winrate/${wrEditId}`, { name, wins, losses });
+    wrCancelEdit();
+    toast('✅ 수정됐어요!');
+  } else {
+    const id = 'p' + Date.now();
+    window._fb.set(`winrate/${id}`, { name, wins: wins, losses: losses });
+    toast('✅ 저장됐어요!');
+  }
+  document.getElementById('wr-name').value = '';
+  document.getElementById('wr-wins').value = '';
+  document.getElementById('wr-losses').value = '';
+}
+
+function wrAdjust(id, field, delta) {
+  const p = wrPlayers[id]; if (!p) return;
+  const val = Math.max(0, (p[field] || 0) + delta);
+  window._fb.update(`winrate/${id}`, { [field]: val });
+}
+
+function wrResetAll() {
+  if (!confirm('모든 승패 기록을 0으로 초기화할까요?')) return;
+  Object.keys(wrPlayers).forEach(id => {
+    window._fb.update(`winrate/${id}`, { wins: 0, losses: 0 });
+  });
+  toast('🔄 초기화됐어요!');
+}
+
+function wrDel(id) {
+  if (!confirm('삭제할까요?')) return;
+  window._fb.remove(`winrate/${id}`);
+  toast('🗑 삭제됐어요');
+}
+
+function wrStartEdit(id) {
+  const p = wrPlayers[id]; if (!p) return;
+  wrEditId = id;
+  document.getElementById('wr-name').value   = p.name;
+  document.getElementById('wr-wins').value   = p.wins || 0;
+  document.getElementById('wr-losses').value = p.losses || 0;
+  document.getElementById('wr-btn-row').innerHTML = `
+    <button class="btn-gold" onclick="wrAdd()">수정 저장</button>
+    <button class="btn-ghost" onclick="wrCancelEdit()">취소</button>`;
+  document.getElementById('wr-name').focus();
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+
+function wrCancelEdit() {
+  wrEditId = null;
+  document.getElementById('wr-name').value = '';
+  document.getElementById('wr-wins').value = '';
+  document.getElementById('wr-losses').value = '';
+  document.getElementById('wr-btn-row').innerHTML =
+    `<button class="btn-gold" onclick="wrAdd()">추가 & 저장</button>`;
+}
+
+// ── ARAM ─────────────────────────────────────────────────────────
+function arRender() {
+  const list = document.getElementById('ar-list');
+  const arr  = Object.entries(arPlayers)
+    .map(([id, p]) => ({ id, ...p }))
+    .sort((a, b) => a.balance - b.balance);
+
+  // Total
+  const total = arr.reduce((s, p) => s + Math.max(0, p.balance || 0), 0);
+  document.getElementById('ar-total').textContent = total > 0 ? `+${total}만원` : '0원';
+
+  if (!arr.length) {
+    list.innerHTML = '<p class="empty">🌀 플레이어를 추가하고<br>돈 흐름을 기록해보세요!</p>';
+    return;
+  }
+
+  list.innerHTML = arr.map(p => {
+    const bal = p.balance || 0;
+    const pos = bal > 0, neg = bal < 0;
+    const color = pos ? '#16a34a' : neg ? '#dc2626' : '#94a3b8';
+    const glowClass = pos ? 'green-border' : neg ? 'red-border' : '';
+    const iconBg = pos ? 'var(--green-d)' : neg ? 'var(--red-d)' : 'var(--bg)';
+    const icon = pos ? '💰' : neg ? '💸' : '⚖️';
+    const statusTxt = neg ? '내야 할 돈' : pos ? '받을 돈' : '본전';
+    const barW = Math.min(100, Math.abs(bal) * 10);
+
+    return `
+    <div class="player-card ${glowClass}">
+      <div class="player-main">
+        <div style="width:38px;height:38px;border-radius:10px;background:${iconBg};border:1px solid ${color}44;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">${icon}</div>
+        <div style="flex:1;min-width:0">
+          <div class="player-name">${p.name}</div>
+          <div class="aram-status">${statusTxt}</div>
+        </div>
+        <div class="pm-btns">
+          <button class="pm-btn pm-minus" onclick="arAdjust('${p.id}',-1)">−</button>
+          <button class="pm-btn pm-plus"  onclick="arAdjust('${p.id}',1)">+</button>
+        </div>
+        <div style="text-align:right;flex-shrink:0;min-width:72px">
+          <div class="aram-balance" style="color:${color}">${bal>0?'+':''}${bal}만</div>
+          <div class="aram-won">${bal!==0?(Math.abs(bal)*10000).toLocaleString()+'원':'0원'}</div>
+        </div>
+        <div class="icon-btns">
+          <button class="icon-btn" onclick="arDel('${p.id}')">🗑</button>
+        </div>
+      </div>
+      ${bal !== 0 ? `
+      <div class="prog-bar">
+        <div class="prog-fill" style="width:${barW}%;background:${color};${neg?'margin-left:auto':''}"></div>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function arAdd() {
+  const name = document.getElementById('ar-name').value.trim();
+  if (!name) { toast('소환사명을 입력해주세요'); return; }
+  const id = 'p' + Date.now();
+  window._fb.set(`aram/${id}`, { name, balance: 0 });
+  document.getElementById('ar-name').value = '';
+  toast('✅ 추가됐어요!');
+}
+
+function arAdjust(id, delta) {
+  const p = arPlayers[id]; if (!p) return;
+  window._fb.update(`aram/${id}`, { balance: (p.balance || 0) + delta });
+}
+
+function arDel(id) {
+  if (!confirm('삭제할까요?')) return;
+  window._fb.remove(`aram/${id}`);
+  toast('🗑 삭제됐어요');
+}
+
+function arReset() {
+  if (!confirm('모든 잔액을 0으로 초기화할까요?')) return;
+  Object.keys(arPlayers).forEach(id => {
+    window._fb.update(`aram/${id}`, { balance: 0 });
+  });
+  toast('🔄 초기화됐어요!');
+}
+
+// ── Firebase listeners ───────────────────────────────────────────
+function initListeners() {
+  window._fb.listen('winrate', data => {
+    wrPlayers = data || {};
+    wrRender();
+  });
+  window._fb.listen('aram', data => {
+    arPlayers = data || {};
+    arRender();
+  });
+}
+
+// Enter key shortcuts
+document.getElementById('wr-name').addEventListener('keydown', e => e.key==='Enter' && wrAdd());
+document.getElementById('ar-name').addEventListener('keydown', e => e.key==='Enter' && arAdd());
+
+// Init
+initListeners();
+</script>
+</body>
+</html>
